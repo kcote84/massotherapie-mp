@@ -680,6 +680,33 @@ address {
 
 .scroll-cue { display: none; }
 
+/* Massage sportif : la consultation en clinique et les trois moments sur le terrain. */
+.sport {
+  padding-block: clamp(4rem, 8vw, 7rem);
+  color: var(--ink);
+  background: var(--ivory);
+}
+.sport .kicker, .sport .display-title em { color: var(--gold-dark); }
+.sport .display-title { color: var(--ink); font-size: clamp(2.5rem, 6.5vw, 5.75rem); }
+.sport__intro { max-width: 65ch; margin: 1.5rem 0 2.5rem; font-size: 1.13rem; line-height: 1.65; }
+.sport__grid { display: grid; align-items: stretch; gap: clamp(1.75rem, 5vw, 4.5rem); }
+.sport__clinic { padding: clamp(1.5rem, 4vw, 3rem); background: var(--navy); color: var(--ivory); border-top: 4px solid var(--gold); }
+.sport__eyebrow { margin: 0 0 0.8rem; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.sport__clinic .sport__eyebrow { color: var(--gold-light); }
+.sport__field .sport__eyebrow { color: var(--gold-dark); }
+.sport__grid h3 { margin: 0; font: 400 clamp(1.65rem, 3vw, 2.7rem)/1.08 "Fraunces", Georgia, serif; }
+.sport__clinic > p:not(.sport__eyebrow), .sport__team, .sport__moments dd { font-size: 1rem; line-height: 1.6; }
+.sport__clinic > p:not(.sport__eyebrow) { margin: 1.25rem 0 1.75rem; }
+.sport__moments { margin: 1.1rem 0 0; }
+.sport__moments > div { padding: 0.8rem 0; border-bottom: 1px solid #c8c0b0; }
+.sport__moments dt { font-weight: 700; }
+.sport__moments dd { margin: 0.2rem 0 0; }
+.sport__team { margin: 1.25rem 0 0; }
+.sport__team a { display: inline; color: var(--gold-dark); text-decoration: underline; text-underline-offset: 0.18em; }
+@media (min-width: 800px) {
+  .sport__grid { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+}
+
 /* Michael */
 .michael {
   overflow: hidden;
@@ -923,6 +950,7 @@ address {
 .credentials p { margin: 0; }
 .credentials__status { color: var(--gold); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .credentials__list { display: grid; gap: 0.65rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.credentials__list + .credentials__status { margin-top: 1.75rem; }
 .credentials__list li { position: relative; padding-left: 1.4rem; color: var(--ivory); font-family: "Fraunces", Georgia, "Times New Roman", serif; font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.25; }
 .credentials__list li::before { content: ""; position: absolute; top: 0.58em; left: 0; width: 0.45rem; height: 1px; background: var(--gold); }
 .credentials__note { max-width: 36rem; margin-top: 1.35rem !important; padding-top: 1rem; border-top: 1px solid var(--line-light); color: var(--muted); font-size: 0.88rem; }
