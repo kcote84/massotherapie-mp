@@ -33,3 +33,17 @@
 @media(max-width:690px){.diploma-list{grid-template-columns:1fr}.diploma-list li{padding:16px}}
 
 .foot-meta{display:grid;gap:4px;min-width:0}.foot-meta a:hover{color:var(--gold)}
+
+/* Clinic directions use click-to-play video and stack on small screens. */
+.visit{background:var(--ink2);color:var(--white)}
+.visit-address address{font-style:normal;font-weight:800;color:var(--white)}
+.visit-address .bare{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+.visit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vw,28px)}
+.visit-card{margin:0;min-width:0;border:1px solid #ffffff35;border-top:2px solid var(--gold);background:var(--ink)}
+.visit-video{display:grid;place-items:center;background:#0d1b2a;padding:clamp(12px,2vw,24px)}
+.visit-video video{display:block;width:min(100%,246px);aspect-ratio:9/16;object-fit:contain;background:#0d1b2a}
+.visit-card figcaption{padding:clamp(16px,2.4vw,28px);border-top:1px solid #ffffff25}
+.visit-card h3{font-family:var(--display);font-weight:800;font-size:clamp(2rem,3.5vw,3.25rem);line-height:1.05;margin:8px 0}
+.visit-card figcaption p:not(.eyebrow){color:#d6e1ee;font-size:.95rem}
+@media(max-width:690px){.visit-grid{grid-template-columns:1fr}}
+@media(min-width:691px) and (max-width:900px){.header-inner{gap:12px}.header nav{gap:12px}.header .top-book{white-space:nowrap;padding-inline:9px}}
