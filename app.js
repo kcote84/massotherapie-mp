@@ -75,6 +75,7 @@ function activateApproach(tab) {
   if (panels.some(panel => panel.id !== activeId && panel.contains(document.activeElement))) {
     tab.focus({preventScroll: true});
   }
+  hero.style.setProperty('--approach-index', tabs.indexOf(tab));
   hero.dataset.approach = activeId;
   tabs.forEach((item, index) => {
     const active = item === tab;
@@ -94,6 +95,7 @@ function followTab(tab) {
 
 tabList.setAttribute('role', 'tablist');
 tabList.setAttribute('aria-label', 'Approches de massage');
+hero.style.setProperty('--approach-count', tabs.length);
 tabs.forEach((tab, index) => {
   tab.setAttribute('role', 'tab');
   tab.setAttribute('aria-controls', panels[index].id);
@@ -121,7 +123,7 @@ tabs.forEach((tab, index) => {
 });
 
 function tabForLocation() { return tabs.find(tab => tab.hash === location.hash); }
-activateApproach(tabForLocation() || tabs[0]);
+activateApproach(tabForLocation() || document.getElementById('choix-therapeutique'));
 window.addEventListener('hashchange', () => {
   const tab = tabForLocation();
   if (tab) activateApproach(tab);
