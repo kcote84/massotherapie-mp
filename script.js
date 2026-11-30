@@ -1,6 +1,8 @@
 (() => {
   'use strict';
 
+  document.documentElement.classList.replace('no-js', 'js');
+
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const header = document.querySelector('[data-header]');
   const navToggle = document.querySelector('.nav-toggle');
@@ -74,14 +76,12 @@
     element.textContent = String(new Date().getFullYear());
   });
 
-  const intro = document.querySelector('.intro');
-  if (intro) {
-    const removeIntro = () => intro.remove();
-    intro.addEventListener('animationend', (event) => {
-      if (event.animationName === 'intro-away') removeIntro();
+  // Closing a clip should also stop its sound and playback.
+  document.querySelectorAll('.access__clip').forEach((clip) => {
+    clip.addEventListener('toggle', () => {
+      if (!clip.open) clip.querySelector('video')?.pause();
     });
-    window.setTimeout(removeIntro, reducedMotion.matches ? 0 : 2800);
-  }
+  });
 
   window.addEventListener('resize', () => {
     if (window.innerWidth >= 1080) setMenuState(false);
