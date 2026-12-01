@@ -32,6 +32,7 @@
   width: min(100%, 32rem);
   padding: 3px;
   border: 1px solid #b6c2cf80;
+  border-radius: 999px;
   background: var(--ink);
 }
 .approach-tab {
@@ -39,6 +40,7 @@
   min-height: 46px;
   place-items: center;
   padding: 3px clamp(2px, 1vw, 10px);
+  border-radius: inherit;
   color: var(--white);
   font: 800 clamp(1.22rem, 2vw, 1.55rem)/1.15 var(--display);
   white-space: nowrap;
@@ -53,6 +55,7 @@
   z-index: -1;
   inset: 3px auto 3px 3px;
   width: calc((100% - 6px) / var(--approach-count));
+  border-radius: inherit;
   background: var(--gold);
   transform: translateX(calc(100% * var(--approach-index)));
   transition: transform .36s cubic-bezier(.2,.7,.25,1);
@@ -101,6 +104,7 @@
   aspect-ratio: 1.4;
   background: var(--ink2);
   border: 1px solid #e0c98f40;
+  border-radius: clamp(1rem, 2vw, 1.5rem);
 }
 .hero-visual video, .hero-visual > img {
   display: block;
@@ -146,6 +150,7 @@
   cursor: pointer;
 }
 .motion-toggle:focus-visible { outline-offset: -4px; }
+.approach-slide .primary, .motion-toggle { border-radius: .625rem; }
 @media (max-width: 690px) {
   .hero-shell { padding-block: 14px 22px; }
   .hero-intro { align-items: flex-start; flex-direction: column; gap: 8px; padding-bottom: 10px; }
