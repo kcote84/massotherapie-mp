@@ -15,10 +15,10 @@ document.addEventListener('keydown',e => { if (e.key === 'Escape' && menu.getAtt
 document.addEventListener('click',e => { if (!e.target.closest('.header') && menu.getAttribute('aria-expanded') === 'true') closeMenu(false); });
 const moments = [...document.querySelectorAll('#moments details')];
 moments.forEach(detail => detail.addEventListener('toggle',() => { if (detail.open) moments.forEach(other => { if (other !== detail) other.open = false; }); }));
-if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => entries.forEach(({isIntersecting,target}) => {
     if (isIntersecting) { target.classList.add('seen'); observer.unobserve(target); }
-  }),{threshold:0.055});
+  }),{rootMargin:'0px 0px -16px 0px', threshold:0.06});
   document.documentElement.classList.add('motion-ready');
   document.querySelectorAll('.reveal').forEach(element => observer.observe(element));
   document.addEventListener('focusin', e => e.target.closest('.reveal')?.classList.add('seen'));
@@ -28,47 +28,71 @@ const hero = document.querySelector('.hero');
 const tabList = hero.querySelector('.approach-tabs');
 const tabs = [...tabList.querySelectorAll('.approach-tab')];
 const panels = tabs.map(tab => document.getElementById(tab.hash.slice(1)));
-const sportFigure = hero.querySelector('.sport-visual');
-const runner = sportFigure.querySelector('.hero-run');
-const motionButton = sportFigure.querySelector('.motion-toggle');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let figureVisible = !('IntersectionObserver' in window);
-let pausedByVisitor = false;
-let loadFailed = false;
+const clips = new Map();
 
-function updateMotionButton() {
-  motionButton.textContent = runner.paused ? 'Lire la vidéo' : 'Pause vidéo';
+function updateMotionButton(clip) {
+  clip.button.textContent = clip.video.paused ? 'Lire la vidéo' : 'Pause vidéo';
 }
 
-function syncRunner() {
-  const canPlay = hero.dataset.approach === 'massage-sportif' &&
-    figureVisible && !reduceMotion.matches && !document.hidden && !loadFailed;
-  motionButton.hidden = !canPlay;
-  if (!canPlay || pausedByVisitor) {
-    runner.pause();
-    return;
+function syncClip(clip) {
+  const active = hero.dataset.approach === clip.panel.id;
+  clip.button.hidden = !active || Boolean(clip.video.error);
+  const wantsPlayback = clip.preference === 'play' || (clip.preference === 'auto' && !reduceMotion.matches);
+  if (!active || !clip.visible || document.hidden || clip.video.error || !wantsPlayback) {
+    if (!clip.video.paused) clip.video.pause();
+  } else if (clip.video.paused) {
+    if (!clip.video.hasAttribute('src')) clip.video.src = clip.source;
+    clip.video.play().catch(() => updateMotionButton(clip));
   }
-  if (!runner.hasAttribute('src')) runner.src = runner.dataset.src;
-  runner.muted = true;
-  runner.play().catch(updateMotionButton);
 }
 
-runner.addEventListener('playing', () => {
-  sportFigure.setAttribute('data-video-ready', '');
-  updateMotionButton();
+const clipObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const clip = clips.get(entry.target);
+    clip.visible = entry.isIntersecting && entry.intersectionRatio >= 0.1;
+    syncClip(clip);
+  }
+}, {threshold: 0.1}) : null;
+
+for (const panel of panels) {
+  const video = panel.querySelector('video');
+  const link = panel.querySelector('.motion-toggle');
+  const button = document.createElement('button');
+  button.className = link.className;
+  button.type = 'button';
+  button.textContent = link.textContent;
+  button.hidden = true;
+  link.replaceWith(button);
+  const clip = {panel, video, button, source: link.href, visible: !clipObserver, preference: 'auto'};
+  clips.set(video, clip);
+  video.muted = true;
+  clipObserver?.observe(video);
+  video.addEventListener('play', () => updateMotionButton(clip));
+  video.addEventListener('pause', () => updateMotionButton(clip));
+  video.addEventListener('error', () => {
+    clipObserver?.unobserve(video);
+    button.hidden = true;
+    const poster = new Image();
+    poster.src = video.poster;
+    poster.alt = video.getAttribute('aria-label');
+    video.replaceWith(poster);
+  }, {once: true});
+  button.addEventListener('click', () => {
+    clip.preference = video.paused ? 'play' : 'pause';
+    syncClip(clip);
+    updateMotionButton(clip);
+  });
+}
+
+function syncClips() { clips.forEach(syncClip); }
+reduceMotion.addEventListener('change', () => {
+  for (const clip of clips.values()) {
+    if (clip.preference === 'play') clip.preference = 'auto';
+    syncClip(clip);
+  }
 });
-runner.addEventListener('pause', updateMotionButton);
-runner.addEventListener('error', () => {
-  loadFailed = true;
-  sportFigure.removeAttribute('data-video-ready');
-  syncRunner();
-});
-motionButton.addEventListener('click', () => {
-  pausedByVisitor = !runner.paused;
-  syncRunner();
-});
-reduceMotion.addEventListener('change', syncRunner);
-document.addEventListener('visibilitychange', syncRunner);
+document.addEventListener('visibilitychange', syncClips);
 
 function activateApproach(tab) {
   const activeId = tab.hash.slice(1);
@@ -85,7 +109,7 @@ function activateApproach(tab) {
     panels[index].setAttribute('aria-hidden', String(!active));
     panels[index].tabIndex = active ? 0 : -1;
   });
-  syncRunner();
+  syncClips();
 }
 
 function followTab(tab) {
@@ -128,9 +152,3 @@ window.addEventListener('hashchange', () => {
   const tab = tabForLocation();
   if (tab) activateApproach(tab);
 });
-if ('IntersectionObserver' in window) {
-  new IntersectionObserver(([entry]) => {
-    figureVisible = entry.isIntersecting;
-    syncRunner();
-  }).observe(sportFigure);
-}
